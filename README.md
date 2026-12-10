@@ -1,7 +1,7 @@
 # 120 Years of the Olympics: How the Games Evolved to Be Won
 
 DSC 106 Final Project, Team 59 (Philip Cai, Vidit Batta, Rayaan Ahmed).
-Live site: https://philipcaiucsd.github.io/dsc106-final59build4/
+Live site: https://philipcaiucsd.github.io/Dsc106-FinalProject-Team59/
 
 Exploring how Olympic events evolved from the 120 year data of participating athletes.
 
