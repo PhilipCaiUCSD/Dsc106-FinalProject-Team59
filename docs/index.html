@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>120 Years of the Olympics: How the Games Evolved to Be Won</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261202z">
+  <link rel="stylesheet" href="decor.css?v=20261202z">
+  <link rel="stylesheet" href="build4.css?v=20261202z">
+</head>
+<body>
+  <nav class="topbar" id="topbar" aria-label="Chapters">
+    <div class="topbar-inner">
+      <a class="tb-title" href="#top">120 Years of the Olympics</a>
+      <a href="#spread" data-sec="spread"><b>1</b> Countries</a>
+      <a href="#growth" data-sec="growth"><b>2</b> Participation</a>
+      <a href="#takeaways" data-sec="takeaways"><b>3</b> Takeaways</a>
+    </div>
+    <div class="progress"><i id="progress"></i></div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="kicker">DSC 106 Final Project · Team 59</p>
+        <h1>120 Years of the Olympics</h1>
+        <p class="subtitle">How the Games evolved to be won</p>
+        <p class="byline">By Philip Cai, Vidit Batta, and Rayaan Ahmed</p>
+        <p class="lede">In 1896, 176 athletes from 12 countries went to Athens, and none of them were women.
+          By Rio 2016 there were 11,179 athletes from 207 countries.
+          In the 120 years, the Olympics evolved into a competition optimized at every level:
+          <b>which countries win, what body each sport demands, and which traits pay off.</b></p>
+        <p class="lede-sub">Before each chart you'll make a guess, then see the real answer. Each guess earns a gold, silver or bronze medal, or none if it is way off. Your haul is tallied at the end.</p>
+        <nav class="toc" aria-label="Sections">
+          <a href="#spread"><b>1</b> Countries</a>
+          <a href="#growth"><b>2</b> Participation</a>
+          <a href="#takeaways"><b>3</b> Takeaways</a>
+        </nav>
+      </div>
+
+      <figure class="compare-wrap">
+        <div class="compare" id="compare" style="--pos: 50%">
+          <div class="pane then">
+            <img src="img/web/athens-1896.jpg" alt="Black-and-white photo of the packed Panathenaic Stadium in Athens, 1896, with athletes lined up on the field">
+            <p class="cap"><span class="yr">1896</span><span class="place">Athens · Panathenaic Stadium</span>
+              <span class="fact"><b>176</b> athletes · <b>12</b> countries</span></p>
+          </div>
+          <div class="pane now">
+            <img src="img/web/rio-2016.jpg" alt="Colour photo of fireworks over the packed Maracanã stadium at the Rio 2016 opening ceremony">
+            <p class="cap"><span class="yr">2016</span><span class="place">Rio de Janeiro · Maracanã</span>
+              <span class="fact"><b>11,179</b> athletes · <b>207</b> countries</span></p>
+          </div>
+          <div class="divider" tabindex="0" role="slider" aria-label="Compare the 1896 and 2016 stadiums" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <span class="knob" aria-hidden="true">&#x2039; &#x203A;</span>
+          </div>
+          <p class="compare-hint" id="compare-hint">Drag to compare</p>
+        </div>
+        <figcaption class="credit">Left: Hulton Archive/Getty Images, via NBC Chicago. Right: Los Angeles Times.</figcaption>
+      </figure>
+    </div>
+    <a class="scroll-cue" href="#spread" aria-label="Start reading"><span>Start</span><i></i></a>
+  </header>
+
+  <main>
+    <section class="viz" id="spread" data-num="01">
+      <p class="part">Part 1 · Countries</p>
+      <h2>Who goes home with a medal?</h2>
+      <div class="guess" id="unitguess">
+        <p class="q"><span class="qnum">Guess 1 of 3</span>
+          207 countries sent athletes to Rio 2016, and 973 medals were handed out. <b>How many of those countries won at least one?</b>
+          The flags are in medal-table order, so slide until you reach the last country you think made the podium.</p>
+        <div class="slider-row">
+          <input type="range" id="unit-slider" min="0" max="207" value="104" aria-label="Countries that won a medal">
+          <output id="unit-out"></output>
+        </div>
+        <div class="chart" id="unit-chart"></div>
+        <div class="guess-actions">
+          <button id="unit-reveal" class="primary">Lock in my guess</button>
+          <button id="unit-skip" class="link">Skip</button>
+        </div>
+        <p class="result" id="unit-result" hidden></p>
+      </div>
+      <p class="gate-msg" id="gate-msg">Make your guess to unlock the chart below.</p>
+      <div class="gate locked" id="spread-gate">
+      <p class="story">Opening the Games to the world did not spread the medals around. In Rio, 207 countries competed
+        and only 86 won a single medal, while the ten biggest winners took more than half of them. Winning had become
+        something a country builds, with coaches, training centres and money, and the countries that built it first
+        kept most of the podium. The top 10's share has fallen since the 1980s, but the field grew far faster than the
+        list of winners.</p>
+      <p class="note">Hover a Games for the numbers.</p>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Spread measure">
+          <button data-sm="nations" class="on">Countries that won a medal</button>
+          <button data-sm="top10">Top 10's share of medals</button>
+        </div>
+        <div class="seg" role="group" aria-label="Spread season">
+          <button data-ss="Summer" class="on">Summer</button>
+          <button data-ss="Winter">Winter</button>
+        </div>
+      </div>
+      <div class="chart" id="spread-chart"></div>
+      </div>
+    </section>
+
+    <section class="viz" id="medals">
+      <h2>What happens when your rival stays home?</h2>
+      <figure class="lead-photo">
+        <img src="img/web/moscow-1980.jpg" alt="Wide view of the Lenin Stadium in Moscow during the 1980 opening ceremony, with a card display of the mascot Misha in the stands" loading="lazy">
+        <figcaption>Moscow, 1980: the opening ceremony at the Lenin Stadium, with more than 60 countries staying away.
+          <span>Vladimir Rodionov / RIA Novosti archive, CC BY-SA 3.0, via Wikimedia Commons.</span></figcaption>
+      </figure>
+      <p class="story">During the Cold War the medal table became a scoreboard between two state-run sport systems,
+        the United States and the Soviet Union. In 1980, after the Soviet invasion of Afghanistan, the United States led
+        a boycott of the Moscow Games, and more than 60 countries stayed home, among them West Germany, Japan and Canada.</p>
+      <div class="guess" id="boycott">
+        <p class="q"><span class="qnum">Guess 2 of 3</span>
+          The Soviet Union won 125 medals at Montreal 1976.
+          <b>How many medals do you think the Soviets won at home in 1980, with the Americans gone?</b></p>
+        <div class="slider-row">
+          <input type="range" id="boycott-slider" min="50" max="300" value="125" aria-label="Soviet medals in 1980">
+          <output id="boycott-out"></output>
+        </div>
+        <div class="chart" id="boycott-chart"></div>
+        <div class="guess-actions">
+          <button id="boycott-reveal" class="primary">Lock in my guess</button>
+          <button id="boycott-skip" class="link">Skip</button>
+        </div>
+        <p class="result" id="boycott-result" hidden></p>
+      </div>
+      <h3 class="chart-title">Every country's medals since 1896<sup class="fn"><a href="#fn1" id="fnref1" aria-label="Footnote 1">*1</a></sup></h3>
+      <p class="story">Follow any country through 120 years of medal tables. Start from a story, or build your own view:</p>
+      <ul class="how-to">
+        <li><b>Countries:</b> type a name in the search box to add a line (up to eight at once); click a name below the controls to remove it.<sup class="fn"><a href="#fn2" id="fnref2" aria-label="Footnote 2">*2</a></sup></li>
+        <li><b>Summer or Winter</b>, and which of <b>gold, silver and bronze</b> count.</li>
+        <li><b>Medals</b> counts them. <b>Share of all medals</b> adjusts for Games that handed out more: Rio gave out more
+          than twice as many as Antwerp did in 1920. <b>Change since…</b> measures every country against the same Games
+          (hover to move it, click to lock it). <b>Rank</b> is the country's place in that Games' medal table.</li>
+        <li>Hover anywhere on the chart for that Games' numbers. Dotted lines mark boycotts and other turning points.</li>
+      </ul>
+      <div class="controls">
+        <span class="label">Stories:</span>
+        <div class="seg" role="group" aria-label="Medal stories">
+          <button data-preset="free" class="on">Free explore</button>
+          <button data-preset="coldwar">The Cold War race</button>
+          <button data-preset="hands">Medals change hands</button>
+          <button data-preset="home">Home advantage</button>
+          <button data-preset="winter">Norway's winter reign</button>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Medal measure">
+          <button data-mm="count" class="on">Medals</button>
+          <button data-mm="share">Share of all medals</button>
+          <button data-mm="change">Change since…</button>
+          <button data-mm="rank">Rank</button>
+        </div>
+        <div class="seg" role="group" aria-label="Medal season">
+          <button data-ms="Summer" class="on">Summer</button>
+          <button data-ms="Winter">Winter</button>
+        </div>
+        <div class="seg medal-types" role="group" aria-label="Medal types to include">
+          <label><input type="checkbox" data-mt="Gold" checked><i class="medal gold" aria-hidden="true"></i>Gold</label>
+          <label><input type="checkbox" data-mt="Silver" checked><i class="medal silver" aria-hidden="true"></i>Silver</label>
+          <label><input type="checkbox" data-mt="Bronze" checked><i class="medal bronze" aria-hidden="true"></i>Bronze</label>
+        </div>
+      </div>
+      <div class="controls">
+        <form id="add-country">
+          <input id="country-input" list="country-list" placeholder="Add a country…" aria-label="Country" autocomplete="off">
+          <datalist id="country-list"></datalist>
+          <button type="submit">Add</button>
+        </form>
+        <div id="chips"></div>
+      </div>
+      <p class="note"><span id="medal-note"></span> <button type="button" id="medal-years" class="link" hidden></button>
+        <button type="button" id="medal-storyview" class="link" hidden>Back to the story's view</button></p>
+      <div class="chart" id="medal-chart"></div>
+      <p class="story-caption" id="medal-caption"></p>
+    </section>
+
+    <section class="viz" id="growth" data-num="02">
+      <p class="part">Part 2 · Participation</p>
+      <h2>Who goes to the Games</h2>
+      <div class="guess" id="drawit">
+        <p class="q"><span class="qnum">Guess 3 of 3</span>
+          By 1936, women were still only 8% of Summer Olympians. <b>Draw how you think that share changed up to Rio 2016.</b></p>
+        <div class="chart" id="drawit-chart"></div>
+        <div class="guess-actions">
+          <button id="drawit-reveal" class="primary" disabled>Show me the real line</button>
+          <button id="drawit-skip" class="link">Skip</button>
+          <span id="drawit-status" class="note"></span>
+        </div>
+        <p class="result" id="drawit-result" hidden></p>
+      </div>
+      <figure class="inline-photo portrait">
+        <img src="img/web/cooper-1900.jpg" alt="Portrait of Charlotte Cooper in a long white dress, holding a tennis racket" loading="lazy">
+        <figcaption>Charlotte Cooper of Great Britain won the tennis singles at Paris 1900, the first woman to win an
+          individual Olympic title. <span>Photo, early 1900s. Public domain, via Wikimedia Commons.</span></figcaption>
+      </figure>
+      <figure class="inline-photo">
+        <img src="img/web/louis-marathon-1896.jpg" alt="Drawing of Spyridon Louis entering the Panathenaic Stadium to a cheering crowd, 1896" loading="lazy">
+        <figcaption>Athens, 1896: Spyridon Louis of Greece enters the stadium to win the first Olympic marathon.
+          <span>Illustration, 1897. Public domain, via Wikimedia Commons.</span></figcaption>
+      </figure>
+      <p class="story">The medal table barely opened up, but the field around it changed completely, and a bigger field
+        is a harder one to beat. The early Olympics were a small meet for Europe and the United States. Almost every
+        Games since has brought more countries and more women, so each medal is fought over by a wider pool of talent.
+        The dips are not random: they are wars, the cost of travel, and boycotts. Switch the measure to see each one.</p>
+      <p class="note">Each point is one Games. Hover for details.</p>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Measure">
+          <button data-m="athletes" class="on">Athletes</button>
+          <button data-m="womenShare">Women's share</button>
+          <button data-m="countries">Countries</button>
+        </div>
+        <div class="seg" role="group" aria-label="Season">
+          <label><input type="checkbox" data-season="Summer" checked> Summer</label>
+          <label><input type="checkbox" data-season="Winter" checked> Winter</label>
+        </div>
+      </div>
+      <div class="chart" id="growth-chart"></div>
+    </section>
+
+    <section class="viz" id="takeaways" data-num="03">
+      <figure class="finale-photo" aria-hidden="false">
+        <img src="img/web/rio-fireworks.jpg" alt="Fireworks over the Maracanã stadium, Rio 2016 opening ceremony" loading="lazy">
+        <figcaption>Rio 2016 opening ceremony. Photo: Olympics.com.</figcaption>
+      </figure>
+      <p class="part">Takeaways</p>
+      <h2>120 years of optimization</h2>
+      <div class="takeaway-head">
+        <p class="big-takeaway"><span>Winning became a science.</span></p>
+        <figure class="podium-photo">
+          <img src="img/web/podium-sochi-2014.jpg" alt="Three American freestyle skiers wave bouquets from the podium in the snow at Sochi 2014" loading="lazy">
+        </figure>
+      </div>
+      <p class="story">Every part of this story shows the same change from a different angle. As the Olympics drew in
+        more countries and more athletes, every event became more competitive. The builds of athletes moved
+        apart from sport to sport, each converging on what wins its own event. Geography, money and politics shaped
+        which countries took part and which ones won, from snowy nations ruling the Winter Games to the Cold War medal
+        race. Over 120 years, the Games have pushed athletes to optimize everything about how they compete, and to keep
+        testing the limits of human athletic potential.</p>
+      <div class="scorecard" id="scorecard">
+        <h3>Your guesses vs. the data</h3>
+        <table>
+          <thead><tr><th></th><th>You said</th><th>Reality</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="note" id="score-hint">Scroll back up and make the guesses you skipped to complete your scorecard.</p>
+        <p class="haul" id="score-haul"></p>
+        <p id="score-fit"></p>
+      </div>
+      <ol class="takeaways">
+        <li><b>The field grew, so the bar rose.</b> The Games went from 12 countries and no women in 1896 to
+          207 countries and 45% women in 2016. Every new country and every new athlete made a medal harder to win.</li>
+        <li><b>Medals went to the countries that built systems to win them.</b> In Rio, 121 of 207 countries went home
+          with nothing, and the top ten took 53% of the medals. Until 1988 the top ten never took less than 70%.
+          The Cold War made it a race: with the US away in 1980 the Soviets won 195 medals, and with the Soviets away
+          in 1984 the US won 173.</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-cols">
+      <section aria-labelledby="footnotes-h">
+        <h2 id="footnotes-h">Footnotes</h2>
+        <ol class="footnotes">
+          <li id="fn1"><b>*1</b> The 1906 Intercalated Games are left out of every count, because the IOC does not recognise them. <a href="#fnref1" class="fn-back" aria-label="Back to the text">↩</a></li>
+          <li id="fn2"><b>*2</b> Countries that no longer exist (the Soviet Union, East and West Germany, the 1992 Unified Team) keep their own lines rather than being merged into today's countries. <a href="#fnref2" class="fn-back" aria-label="Back to the text">↩</a></li>
+        </ol>
+      </section>
+      <section aria-labelledby="credits-h">
+        <h2 id="credits-h">Credits</h2>
+        <ul class="credits">
+          <li><b>Data:</b> <a href="https://www.kaggle.com/datasets/heesoo37/120-years-of-olympic-history-athletes-and-results">120 years of Olympic history: athletes and results</a> (Kaggle, scraped from sports-reference.com).</li>
+          <li><b>Population:</b> <a href="https://data.worldbank.org/indicator/SP.POP.TOTL">World Bank, SP.POP.TOTL</a>.</li>
+          <li><b>Flags:</b> <a href="https://flagcdn.com">flagcdn.com</a> (public domain). Flags of former countries from <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, public domain except the flag of Malaya (CC BY-SA 2.5).</li>
+          <li><b>Photos:</b> Athens 1896, Hulton Archive/Getty Images via NBC Chicago; Rio 2016, Los Angeles Times; Moscow 1980, Vladimir Rodionov / RIA Novosti archive (CC BY-SA 3.0, Wikimedia Commons); Charlotte Cooper and Spyridon Louis, public domain (Wikimedia Commons); Rio 2016 fireworks, Olympics.com; Sochi 2014 podium, via TIME.</li>
+          <li><b>Built with</b> <a href="https://d3js.org">D3</a> for DSC 106 by Team 59: Philip Cai, Vidit Batta and Rayaan Ahmed.</li>
+        </ul>
+      </section>
+    </div>
+  </footer>
+
+  <div id="tooltip" hidden></div>
+
+  <script type="module" src="decor.js?v=20261202z"></script>
+  <script type="module" src="main.js?v=20261202z"></script>
+</body>
+</html>

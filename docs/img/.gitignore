@@ -1,0 +1,5 @@
+# Working files stay local; only the web-ready copies in web/ are published.
+*
+!.gitignore
+!web/
+!web/**
