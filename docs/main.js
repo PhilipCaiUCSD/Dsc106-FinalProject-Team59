@@ -512,16 +512,452 @@ function medalChart(medals, games) {
   update();
 }
 
+// ---------------- Part 3. Body types by sport ----------------
+const LB = 0.45359237;  // kg per pound
+// cm -> [feet, inches], with inches rounded and never shown as 12.
+const toFeet = cm => { const t = Math.round(cm / 2.54); return [Math.floor(t / 12), t % 12]; };
+const feetText = cm => { const [f, i] = toFeet(cm); return `${f}\u2032${i}\u2033`; };
+// Famous characters with different builds, for readers who'd rather not type their own numbers.
+// sex: 0 = compare with women, 1 = with men. Heights and weights are approximate, commonly listed figures.
+const CHARACTERS = [
+  { name: "Walter White", from: "Breaking Bad", sex: 1, h: 178, w: 75 },
+  { name: "Homer Simpson", from: "The Simpsons", sex: 1, h: 183, w: 109 },
+  { name: "Batman", from: "DC films", sex: 1, h: 188, w: 95 },
+  { name: "Sheldon Cooper", from: "The Big Bang Theory", sex: 1, h: 186, w: 66 },
+  { name: "Rachel Green", from: "Friends", sex: 0, h: 164, w: 54 },
+  { name: "Wonder Woman", from: "DC films", sex: 0, h: 178, w: 59 },
+  { name: "Brienne of Tarth", from: "Game of Thrones", sex: 0, h: 191, w: 86 },
+];
+
+function bodyChart(bodies) {
+  const BW = 600, BH = 470, BM = { t: 14, r: 14, b: 44, l: 52 };
+  const sports = bodies.sports;
+  const sportIx = new Map(sports.map((s, i) => [s.name, i]));
+  const SEX = ["women", "men"];
+  const state = { sex: 1, sport: sportIx.get("Basketball"), medalOnly: false };
+
+  const wrap = d3.select("#body-chart").classed("layered", true);
+  const canvas = wrap.append("canvas").attr("width", BW * 2).attr("height", BH * 2).node();
+  const ctx = canvas.getContext("2d");
+  ctx.scale(2, 2);
+  const svg = wrap.append("svg").attr("viewBox", `0 0 ${BW} ${BH}`);
+  const x = d3.scaleLinear().domain([135, 226]).range([BM.l, BW - BM.r]);
+  const y = d3.scaleLinear().domain([25, 175]).range([BH - BM.b, BM.t]);
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${BH - BM.b})`).call(d3.axisBottom(x).ticks(9));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${BM.l},0)`).call(d3.axisLeft(y).ticks(7));
+  svg.append("text").attr("class", "axis-label").attr("x", BW - BM.r).attr("y", BH - 8).attr("text-anchor", "end").text("Height (cm) →");
+  svg.append("text").attr("class", "axis-label").attr("x", BM.l + 6).attr("y", BM.t + 12).text("↑ Weight (kg)");
+  const centroidG = svg.append("g");
+
+  // Expand the (height, weight) cells into one dot per athlete, jittered within the 1 cm / 1 kg
+  // rounding so the grid doesn't show. A fixed seed keeps the picture identical on every load.
+  let seed = 7;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+  const dots = [[], []];
+  bodies.cells.forEach(([s, sex, med, h, w, n]) => {
+    for (let k = 0; k < n; k++) dots[sex].push({ s, med, px: x(h + rand()), py: y(w + rand()) });
+  });
+
+  function centroids() {
+    const acc = new Map();
+    bodies.cells.forEach(([s, sex, med, h, w, n]) => {
+      if (sex !== state.sex || (state.medalOnly && !med)) return;
+      const a = acc.get(s) ?? { s, n: 0, h: 0, w: 0 };
+      a.n += n; a.h += h * n; a.w += w * n;
+      acc.set(s, a);
+    });
+    return [...acc.values()].filter(a => a.n >= 20).map(a => ({ ...a, h: a.h / a.n, w: a.w / a.n }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, BW, BH);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(BM.l, BM.t, BW - BM.l - BM.r, BH - BM.t - BM.b); ctx.clip();
+    ctx.strokeStyle = "#ececef"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    x.ticks(9).forEach(t => { ctx.moveTo(x(t), BM.t); ctx.lineTo(x(t), BH - BM.b); });
+    y.ticks(7).forEach(t => { ctx.moveTo(BM.l, y(t)); ctx.lineTo(BW - BM.r, y(t)); });
+    ctx.stroke();
+    // In animation mode only the athletes at the five Games in the current window are drawn.
+    const inWindow = anim.on ? new Set(currentWindow().map(g => g.i)) : null;
+    const pool = anim.on ? anim.dots[state.sex].filter(d => inWindow.has(d.g)) : dots[state.sex];
+    ctx.fillStyle = anim.on ? "rgba(105,105,115,0.16)" : "rgba(105,105,115,0.10)";
+    for (const d of pool) ctx.fillRect(d.px - 0.9, d.py - 0.9, 1.8, 1.8);
+    const color = SEASON_COLOR[sports[state.sport].season];
+    ctx.fillStyle = d3.color(color).copy({ opacity: anim.on ? 0.7 : 0.5 }).formatRgb();
+    for (const d of pool) {
+      if (d.s === state.sport && (!state.medalOnly || d.med)) ctx.fillRect(d.px - 1.3, d.py - 1.3, 2.6, 2.6);
+    }
+    ctx.restore();
+  }
+
+  // ---------------- Through time: five consecutive Games at a time ----------------
+  // Play steps a window of five Games (1960-1976, 1964-1980, ...) through the selected sport's season.
+  // Two markers track the average athlete at those Games and the sport's average, each leaving a trail,
+  // so the reader can watch a sport's body pull away from the norm. The per-Games data loads on first use.
+  const SPAN = 5;
+  const anim = { on: false, frame: 0, timer: null, data: null, dots: null };
+  const animG = svg.append("g").attr("class", "anim");
+  const windowLabel = svg.append("text").attr("class", "window-label")
+    .attr("x", BW - BM.r - 8).attr("y", BM.t + 34).attr("text-anchor", "end");
+  const seasonGames = () => anim.data.games.map((g, i) => ({ ...g, i }))
+    .filter(g => g.season === sports[state.sport].season);
+  const windows = () => { const gs = seasonGames(); return d3.range(0, gs.length - SPAN + 1).map(k => gs.slice(k, k + SPAN)); };
+  const currentWindow = () => windows()[anim.frame] ?? [];
+  const winText = w => `${w[0].year}–${w.at(-1).year}`;
+
+  async function loadAnim() {
+    if (anim.data) return;
+    d3.select("#body-play").text("Loading…").property("disabled", true);
+    anim.data = await d3.json("data/body_years.json");
+    let seed2 = 11;
+    const rand2 = () => { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647 - 0.5; };
+    anim.dots = [[], []];
+    anim.data.cells.forEach(([s, sex, med, h, w, n, g]) => {
+      for (let k = 0; k < n; k++) anim.dots[sex].push({ s, med, g, px: x(h + rand2()), py: y(w + rand2()) });
+    });
+    d3.select("#body-play").property("disabled", false);
+  }
+
+  // Average height and weight of the sport and of everyone, at the Games of one window.
+  function windowMeans(win) {
+    const ids = new Set(win.map(g => g.i));
+    const all = { n: 0, h: 0, w: 0 }, sp = { n: 0, h: 0, w: 0 };
+    for (const [s, sex, med, h, w, n, g] of anim.data.cells) {
+      if (sex !== state.sex || !ids.has(g) || (state.medalOnly && !med)) continue;
+      all.n += n; all.h += h * n; all.w += w * n;
+      if (s === state.sport) { sp.n += n; sp.h += h * n; sp.w += w * n; }
+    }
+    const mean = a => (a.n ? { n: a.n, h: a.h / a.n, w: a.w / a.n } : null);
+    return { all: mean(all), sport: mean(sp) };
+  }
+
+  function drawAnim() {
+    const slider = d3.select("#body-frame");
+    d3.select("#body-all").attr("hidden", anim.on ? null : true);
+    centroidG.attr("opacity", anim.on ? 0.15 : 1).style("pointer-events", anim.on ? "none" : null);
+    if (!anim.on) {
+      animG.selectAll("*").remove();
+      windowLabel.text("");
+      slider.attr("hidden", true);
+      d3.select("#body-window-text").text("");
+      return;
+    }
+    const ws = windows();
+    anim.frame = Math.min(anim.frame, ws.length - 1);
+    slider.attr("hidden", null).attr("max", ws.length - 1).property("value", anim.frame);
+    const means = ws.slice(0, anim.frame + 1).map(windowMeans);
+    const color = SEASON_COLOR[sports[state.sport].season];
+    const trail = (key) => means.map(m => m[key]).filter(Boolean);
+    const line = d3.line().x(d => x(d.h)).y(d => y(d.w));
+    const tracks = [
+      { key: "all", pts: trail("all"), color: "#6b6b70", label: `Average ${sports[state.sport].season.toLowerCase()} Olympian` },
+      { key: "sport", pts: trail("sport"), color, label: sports[state.sport].name },
+    ].filter(t => t.pts.length);
+    animG.selectAll("path.trail").data(tracks, d => d.key).join("path").attr("class", "trail")
+      .attr("stroke", d => d.color).attr("d", d => line(d.pts));
+    animG.selectAll("g.track").data(tracks, d => d.key).join(enter => {
+      const g = enter.append("g").attr("class", "track");
+      g.append("circle"); g.append("text");
+      return g;
+    })
+      .call(g => g.select("circle").attr("fill", d => d.color).attr("r", d => (d.key === "sport" ? 8 : 6)))
+      .call(g => g.select("text").attr("fill", d => d.color).attr("x", 11).attr("dy", "0.32em").text(d => d.label))
+      .transition().duration(170)
+      .attr("transform", d => `translate(${x(d.pts.at(-1).h)},${y(d.pts.at(-1).w)})`);
+    animG.selectAll("circle.past").data(tracks.flatMap(t => t.pts.slice(0, -1).map((p, i) => ({ ...p, color: t.color, key: `${t.key}${i}` }))), d => d.key)
+      .join("circle").attr("class", "past").attr("r", 3.6).attr("fill", d => d.color)
+      .attr("cx", d => x(d.h)).attr("cy", d => y(d.w));
+    animG.selectAll("g.track").raise();
+    const win = ws[anim.frame];
+    windowLabel.text(winText(win));
+    const now = means.at(-1), first = windowMeans(ws[0]);
+    const gap = m => (m.sport && m.all ? m.sport.h - m.all.h : null);
+    const g0 = gap(first), g1 = gap(now);
+    const who = state.sex ? "men" : "women";
+    d3.select("#body-window-text").html(now.sport
+      ? `<b>${winText(win)}</b>: ${sports[state.sport].name} ${who} averaged <b>${now.sport.h.toFixed(0)} cm</b> and ` +
+        `<b>${now.sport.w.toFixed(0)} kg</b>, against ${now.all.h.toFixed(0)} cm and ${now.all.w.toFixed(0)} kg for all ` +
+        `${sports[state.sport].season.toLowerCase()} Olympians. ` +
+        (g0 != null && anim.frame > 0
+          ? `The height gap went from ${d3.format("+.1f")(g0)} cm in ${winText(ws[0])} to <b>${d3.format("+.1f")(g1)} cm</b>.`
+          : "")
+      : `<b>${winText(win)}</b>: no measured ${sports[state.sport].name.toLowerCase()} ${who} at these Games.`);
+  }
+
+  function stopTimer() {
+    if (anim.timer) { anim.timer.stop(); anim.timer = null; }
+    d3.select("#body-play").text(anim.on && anim.frame >= windows().length - 1 ? "▶ Play again" : "▶ Play through time");
+  }
+  d3.select("#body-play").on("click", async () => {
+    if (anim.timer) { stopTimer(); return; }  // pause
+    await loadAnim();
+    if (!anim.on || anim.frame >= windows().length - 1) anim.frame = 0;
+    anim.on = true;
+    update();
+    d3.select("#body-play").text("❚❚ Pause");
+    anim.timer = d3.interval(() => {
+      if (anim.frame >= windows().length - 1) { stopTimer(); return; }
+      anim.frame += 1;
+      update();
+    }, 470);  // one window about every 0.47 s
+  });
+  d3.select("#body-frame").on("input", function () {
+    stopTimer();
+    anim.frame = +this.value;
+    update();
+  });
+  d3.select("#body-all").on("click", () => { anim.on = false; stopTimer(); update(); });
+
+  const select = d3.select("#sport-select").on("change", function () { state.sport = +this.value; update(); });
+  const markSex = segButtons("#bodies [data-sex]", "sex", v => { state.sex = +v; update(); });
+  d3.select("#medal-only").on("change", function () { state.medalOnly = this.checked; update(); });
+  const markPreset = segButtons("#bodies [data-bp]", "bp", v => {
+    const [name, sex] = v.split("|");
+    Object.assign(state, { sport: sportIx.get(name), sex: +sex, medalOnly: false });
+    d3.select("#medal-only").property("checked", false);
+    update();
+  });
+
+  function update() {
+    markSex(state.sex);
+    markPreset(`${sports[state.sport].name}|${state.sex}`);
+    const cs = centroids();
+    const available = new Set(bodies.cells.filter(c => c[1] === state.sex).map(c => c[0]));
+    // Some sports only exist for one sex (e.g. softball); fall back to the biggest sport.
+    if (!available.has(state.sport)) state.sport = d3.greatest(cs, c => c.n)?.s ?? state.sport;
+    select.selectAll("option").data(sports.map((s, i) => ({ ...s, i })).filter(s => available.has(s.i)), d => d.i)
+      .join("option").attr("value", d => d.i).text(d => d.name);
+    select.property("value", state.sport);
+    draw();
+
+    const sel = cs.find(c => c.s === state.sport);
+    const label = new Set([state.sport,
+      d3.least(cs, c => c.h)?.s, d3.greatest(cs, c => c.h)?.s, d3.greatest(cs, c => c.w)?.s]);
+    const ordered = [...cs].sort((a, b) => (a.s === state.sport) - (b.s === state.sport));
+    centroidG.selectAll("g.centroid").data(ordered, d => d.s).join(enter => {
+      const g = enter.append("g").attr("class", "centroid");
+      g.append("circle"); g.append("text");
+      return g;
+    }).order()
+      .classed("on", d => d.s === state.sport)
+      .attr("transform", d => `translate(${x(d.h)},${y(d.w)})`)
+      .on("mousemove", (event, d) => showTip(event, `<div class="dim">${sports[d.s].name}, ${SEX[state.sex]}</div>
+        <b>${d.h.toFixed(0)} cm · ${d.w.toFixed(0)} kg</b>
+        <div class="dim">${feetText(d.h)} · ${Math.round(d.w / LB)} lb</div>
+        <div class="dim">average of ${fmtInt(d.n)} ${state.medalOnly ? "medalists" : "athletes"} since 1960</div>`))
+      .on("mouseleave", hideTip)
+      .on("click", (event, d) => { state.sport = d.s; update(); })
+      .call(g => g.select("circle").attr("r", d => d.s === state.sport ? 7 : 4.2)
+        .attr("fill", d => d.s === state.sport ? SEASON_COLOR[sports[d.s].season] : "#fff"))
+      .call(g => g.select("text").attr("x", 9).attr("dy", "0.32em")
+        .text(d => label.has(d.s) ? sports[d.s].name : ""));
+
+    trend(sel);
+    placeYou();
+    drawAnim();
+  }
+
+  // "Where would you fit?": the reader's own height and weight, matched to the nearest sport average.
+  // Distance is measured in standard deviations of each axis, so 1 cm and 1 kg are not treated as equal.
+  const youG = svg.append("g").attr("class", "you").attr("opacity", 0);
+  youG.append("path").attr("d", d3.symbol(d3.symbolStar, 220)());
+  youG.append("text").attr("y", -13).attr("text-anchor", "middle").text("You");
+  const spread = [0, 1].map(sex => {
+    const cells = bodies.cells.filter(c => c[1] === sex);
+    const sd = i => { const n = d3.sum(cells, c => c[5]), m = d3.sum(cells, c => c[i] * c[5]) / n;
+      return Math.sqrt(d3.sum(cells, c => c[5] * (c[i] - m) ** 2) / n); };
+    return { h: sd(3), w: sd(4) };
+  });
+  let you = null;
+  function matchYou(cs) {
+    const sd = spread[state.sex];
+    const dist = c => ((c.h - you.h) / sd.h) ** 2 + ((c.w - you.w) / sd.w) ** 2;
+    return { near: d3.least(cs, dist), far: d3.greatest(cs, dist) };
+  }
+  function placeYou() {
+    if (!you) return;
+    const cx = Math.max(x.domain()[0], Math.min(x.domain()[1], you.h));
+    const cy = Math.max(y.domain()[0], Math.min(y.domain()[1], you.w));
+    youG.attr("opacity", 1).attr("transform", `translate(${x(cx)},${y(cy)})`).raise();
+  }
+  // Units: imperial by default for the site's mostly American readers. Switching converts what is typed.
+  let fitUnit = "imperial";
+  const num = id => parseFloat(d3.select(id).property("value"));
+  const readInputs = () => fitUnit === "metric"
+    ? { h: num("#fit-cm"), w: num("#fit-kg") }
+    : { h: (num("#fit-ft") * 12 + (num("#fit-in") || 0)) * 2.54, w: num("#fit-lb") * LB };
+  function fillInputs(h, w) {
+    const ok = Number.isFinite(h), okW = Number.isFinite(w), ft = ok ? toFeet(h) : ["", ""];
+    d3.select("#fit-cm").property("value", ok ? Math.round(h) : "");
+    d3.select("#fit-ft").property("value", ft[0]);
+    d3.select("#fit-in").property("value", ft[1]);
+    d3.select("#fit-kg").property("value", okW ? Math.round(w) : "");
+    d3.select("#fit-lb").property("value", okW ? Math.round(w / LB) : "");
+  }
+  // The heights and weights the data covers, for each sex. Entries outside them can't be matched fairly,
+  // so the form shows the range, flags values outside it as they are typed, and rejects them.
+  const RANGE = [0, 1].map(sex => {
+    const cells = bodies.cells.filter(c => c[1] === sex);
+    return { h: d3.extent(cells, c => c[3]), w: d3.extent(cells, c => c[4]) };
+  });
+  const inRange = (h, w, sex) => h >= RANGE[sex].h[0] && h <= RANGE[sex].h[1] && w >= RANGE[sex].w[0] && w <= RANGE[sex].w[1];
+  function showRange() {
+    const r = RANGE[state.sex];
+    const [hLo, hHi] = r.h, [wLo, wHi] = r.w;
+    // Limits in display units, rounded inward so every allowed value is inside the data.
+    const lbLo = Math.ceil(wLo / LB), lbHi = Math.floor(wHi / LB);
+    d3.select("#fit-cm").attr("min", hLo).attr("max", hHi);
+    d3.select("#fit-kg").attr("min", wLo).attr("max", wHi);
+    d3.select("#fit-ft").attr("min", toFeet(hLo)[0]).attr("max", toFeet(hHi)[0]);
+    d3.select("#fit-lb").attr("min", lbLo).attr("max", lbHi);
+    const hTxt = fitUnit === "metric" ? `${hLo} to ${hHi} cm` : `${feetText(hLo)} to ${feetText(hHi)}`;
+    const wTxt = fitUnit === "metric" ? `${wLo} to ${wHi} kg` : `${lbLo} to ${lbHi} lb`;
+    d3.select("#fit-range").html(`Olympic ${SEX[state.sex]} in the data range from <b>${hTxt}</b> and <b>${wTxt}</b>. ` +
+      "Enter values in that range.");
+    checkTyped();
+  }
+  // Mark a field red while what is typed falls outside the data.
+  function checkTyped() {
+    const { h, w } = readInputs(), r = RANGE[state.sex];
+    const badH = Number.isFinite(h) && (h < r.h[0] - 0.5 || h > r.h[1] + 0.5);
+    const badW = Number.isFinite(w) && (w < r.w[0] - 0.5 || w > r.w[1] + 0.5);
+    d3.selectAll("#fit-cm, #fit-ft, #fit-in").classed("out-of-range", badH);
+    d3.selectAll("#fit-kg, #fit-lb").classed("out-of-range", badW);
+    d3.select("#fit-range").classed("warn", badH || badW);
+  }
+  d3.selectAll("#fit-form input").on("input", checkTyped);
+
+  const unitMark = segButtons("#fit [data-unit]", "unit", u => {
+    const typed = readInputs();
+    fitUnit = u;
+    d3.selectAll("#fit .metric").attr("hidden", u === "metric" ? null : true);
+    d3.selectAll("#fit .imperial").attr("hidden", u === "imperial" ? null : true);
+    unitMark(u);
+    fillInputs(typed.h, typed.w);
+    showRange();
+    if (you) findMatch(lastWho);  // restate the result in the new units
+  });
+  unitMark("imperial");
+  const fmtH = cm => fitUnit === "metric" ? `${Math.round(cm)} cm` : (([f, i]) => `${f}\u2032${i}\u2033`)(toFeet(cm));
+  const fmtW = kg => fitUnit === "metric" ? `${Math.round(kg)} kg` : `${Math.round(kg / LB)} lb`;
+
+  // Characters the reader can borrow a body from. Figures are the commonly listed ones, approximate.
+  // Only characters inside the data's range for their sex are offered.
+  d3.select("#char-list").selectAll("button").data(CHARACTERS.filter(c => inRange(c.h, c.w, c.sex))).join("button").attr("type", "button").attr("class", "char")
+    .html(d => `<b>${d.name}</b><span>${d.from}</span>`)
+    .attr("title", d => `${feetText(d.h)} · ${Math.round(d.w / LB)} lb (${d.h} cm · ${d.w} kg)`)
+    .on("click", function (event, d) {
+      d3.selectAll("#char-list .char").classed("on", c => c === d);
+      state.sex = d.sex;
+      fillInputs(d.h, d.w);
+      findMatch(d);
+    });
+
+  let lastWho = null;
+  function findMatch(character = null) {
+    lastWho = character;
+    const { h, w } = character ?? readInputs();
+    const out = d3.select("#fit-result").attr("hidden", null);
+    // Typed values are rounded to the nearest cm and kg before checking, as the data is.
+    if (!inRange(Math.round(h), Math.round(w), state.sex)) {
+      showRange();
+      out.html(`That is outside the data. ${d3.select("#fit-range").html()}` +
+        (character ? " Or switch Women/Men." : ""));
+      return;
+    }
+    if (!character) d3.selectAll("#char-list .char").classed("on", false);
+    you = { h, w };
+    youG.select("text").text(character ? character.name : "You");
+    const star = youG.select("path").classed("pop", false).node();
+    void star.getBoundingClientRect();
+    star.classList.add("pop");
+    const { near, far } = matchYou(centroids());
+    state.sport = near.s;
+    update();
+    const who = state.sex ? "man" : "woman";
+    const subject = character
+      ? `<b>${character.name}</b> (${character.from}; ${fmtH(h)}, ${fmtW(w)}) is`
+      : `At ${fmtH(h)} and ${fmtW(w)}, you're`;
+    out.html(`${subject} built most like the average Olympic <b>${sports[near.s].name}</b> ${who}
+      (${fmtH(near.h)}, ${fmtW(near.w)}), now highlighted in the chart. Least like
+      ${character ? "them" : "you"}: <b>${sports[far.s].name}</b> (${fmtH(far.h)}, ${fmtW(far.w)}).
+      <span class="dim">Comparing with Olympic ${SEX[state.sex]}. Switch Women/Men to compare with the other group.</span>`);
+    if (!character) {
+      GUESSES.body = { sport: sports[near.s].name, sexLabel: SEX[state.sex] };
+      d3.select("#fit").classed("done", true);
+      renderScore();
+    }
+  }
+  d3.select("#fit-form").on("submit", event => { event.preventDefault(); findMatch(); });
+  // Re-match when the reader switches between women and men.
+  d3.selectAll("#bodies [data-sex]").on("click.fit", () => { showRange(); if (you) findMatch(lastWho); });
+  showRange();
+
+  // Side panel: the selected sport's average height at each Games, against all sports.
+  const TW = 340, TH = 250, TM = { t: 14, r: 70, b: 28, l: 40 };
+  const tsvg = d3.select("#trend-chart").append("svg").attr("viewBox", `0 0 ${TW} ${TH}`);
+  const tx = d3.scaleLinear().range([TM.l, TW - TM.r]);
+  const ty = d3.scaleLinear().range([TH - TM.b, TM.t]);
+  const txAxis = tsvg.append("g").attr("class", "axis").attr("transform", `translate(0,${TH - TM.b})`);
+  const tyAxis = tsvg.append("g").attr("class", "axis").attr("transform", `translate(${TM.l},0)`);
+  const tplot = tsvg.append("g");
+  const allTrend = (sex, season) => d3.rollups(bodies.trend.filter(r => r[1] === sex && sports[r[0]].season === season), v => d3.sum(v, r => r[3] * r[4]) / d3.sum(v, r => r[4]), r => r[2])
+    .map(([Year, h]) => ({ Year, h })).sort((a, b) => a.Year - b.Year);
+
+  function trend(sel) {
+    const sport = sports[state.sport];
+    const color = SEASON_COLOR[sport.season];
+    const pts = bodies.trend.filter(r => r[0] === state.sport && r[1] === state.sex).map(r => ({ Year: r[2], h: r[3], n: r[4] }));
+    const span = d3.extent(pts, d => d.Year);
+    const base = allTrend(state.sex, sport.season).filter(d => d.Year >= span[0] && d.Year <= span[1]);
+    d3.select("#trend-title").text(`${sport.name}, ${SEX[state.sex]}: average height`);
+    tx.domain(span[0] === span[1] ? [span[0] - 4, span[1] + 4] : span);
+    ty.domain([d3.min(pts.concat(base), d => d.h) - 2, d3.max(pts.concat(base), d => d.h) + 2]).nice();
+    txAxis.call(d3.axisBottom(tx).ticks(5).tickFormat(d3.format("d")));
+    tyAxis.call(d3.axisLeft(ty).ticks(5));
+    const ln = d3.line().x(d => tx(d.Year)).y(d => ty(d.h));
+    tplot.selectAll("path.t-all").data([base]).join("path").attr("class", "t-all series").attr("stroke", "#a0a0a6").attr("d", ln);
+    tplot.selectAll("path.t-sport").data([pts]).join("path").attr("class", "t-sport series").attr("stroke", color).attr("d", ln);
+    tplot.selectAll("circle.dot").data(pts, d => d.Year).join("circle").attr("class", "dot").attr("r", 3)
+      .attr("fill", color).attr("cx", d => tx(d.Year)).attr("cy", d => ty(d.h))
+      .on("mousemove", (event, d) => showTip(event, `<div class="dim">${d.Year} · ${sport.name}, ${SEX[state.sex]}</div>
+        <b>${d.h.toFixed(1)} cm</b><div class="dim">average of ${d.n} measured athletes</div>`))
+      .on("mouseleave", hideTip);
+    const first = pts[0], last = pts.at(-1);
+    const labels = [
+      { key: "s", text: `${last.h.toFixed(0)} cm`, y: ty(last.h), color },
+      ...(base.length ? [{ key: "a", text: "all sports", y: ty(base.at(-1).h), color: "#8a8a90" }] : []),
+    ].sort((a, b) => a.y - b.y);
+    if (labels.length === 2 && labels[1].y - labels[0].y < 13) labels[1].y = labels[0].y + 13;
+    tplot.selectAll("text.end-label").data(labels, d => d.key).join("text").attr("class", "end-label")
+      .attr("x", TW - TM.r + 5).attr("y", d => d.y).attr("dy", "0.32em").attr("fill", d => d.color).text(d => d.text);
+    tplot.selectAll("text.start-label").data([first]).join("text").attr("class", "start-label end-label")
+      .attr("x", tx(first.Year) + 4).attr("y", ty(first.h) + (last.h >= first.h ? 16 : -9)).attr("fill", color).text(`${first.h.toFixed(0)} cm`);
+
+    const avgH = d3.sum(base, d => d.h) / (base.length || 1);
+    const diff = last.h - first.h;
+    d3.select("#body-readout").html(sel
+      ? `Since 1960: <b>${fmtInt(sel.n)}</b> ${state.medalOnly ? "medalists" : "athletes"}, averaging <b>${sel.h.toFixed(0)} cm</b> and <b>${sel.w.toFixed(0)} kg</b>.
+         From ${first.Year} to ${last.Year} the average ${diff >= 0 ? "rose" : "fell"} by <b>${Math.abs(diff).toFixed(1)} cm</b>.
+         The grey line is the average across all ${sport.season.toLowerCase()} sports (${avgH.toFixed(0)} cm over the same years).`
+      : "Too few measured athletes to show this sport's average.");
+  }
+
+  update();
+}
+
 // ---------------- Load the data, then draw every part ----------------
 // (At the end of the module, so every constant above is defined before any chart uses it.)
 async function loadData() {
   try {
-    const [games, medals, rio] = await Promise.all([
+    const [games, medals, bodies, rio] = await Promise.all([
       d3.json('data/games.json'),
       d3.json('data/medals.json'),
+      d3.json('data/bodies.json'),
       d3.json('data/rio.json'),
     ]);
-    return { games, medals, rio };
+    return { games, medals, bodies, rio };
   } catch (error) {
     console.error('Error loading data:', error);
     d3.selectAll('.chart').append('p').attr('class', 'note').text('The data failed to load. Try reloading the page.');
@@ -530,7 +966,7 @@ async function loadData() {
 
 const data = await loadData();
 if (data) {
-  const { games, medals, rio } = data;
+  const { games, medals, bodies, rio } = data;
   // Decoration is optional: never let it stop the charts from drawing.
   try { decorInit(games); } catch (err) { console.error("decor:", err); }
   drawItChart(games);
@@ -539,5 +975,6 @@ if (data) {
   spreadChart(games);
   medalChart(medals, games);
   boycottQuiz(medals);
+  bodyChart(bodies);
   renderScore();
 }

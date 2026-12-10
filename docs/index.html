@@ -17,7 +17,8 @@
       <a class="tb-title" href="#top">120 Years of the Olympics</a>
       <a href="#spread" data-sec="spread"><b>1</b> Countries</a>
       <a href="#growth" data-sec="growth"><b>2</b> Participation</a>
-      <a href="#takeaways" data-sec="takeaways"><b>3</b> Takeaways</a>
+      <a href="#bodies" data-sec="bodies"><b>3</b> Traits</a>
+      <a href="#takeaways" data-sec="takeaways"><b>4</b> Takeaways</a>
     </div>
     <div class="progress"><i id="progress"></i></div>
   </nav>
@@ -37,7 +38,8 @@
         <nav class="toc" aria-label="Sections">
           <a href="#spread"><b>1</b> Countries</a>
           <a href="#growth"><b>2</b> Participation</a>
-          <a href="#takeaways"><b>3</b> Takeaways</a>
+          <a href="#bodies"><b>3</b> Traits</a>
+          <a href="#takeaways"><b>4</b> Takeaways</a>
         </nav>
       </div>
 
@@ -179,6 +181,37 @@
         <button type="button" id="medal-storyview" class="link" hidden>Back to the story's view</button></p>
       <div class="chart" id="medal-chart"></div>
       <p class="story-caption" id="medal-caption"></p>
+
+      <div class="subviz" id="winter">
+        <h3>Small Countries, Big Winners</h3>
+        <p class="story">In the Summer Games, a big population is a big advantage. In the Winter Games however, countries
+          with wintery geography tend to be dominant. Norway, with fewer than
+          5 million people<sup class="fn"><a href="#fn3" id="fnref3" aria-label="Footnote 3">*3</a></sup>, won <b>137</b> Winter medals from 1994 to 2014, close to the <b>150</b> won by the United States
+          with 63 times as many people: that is 28 medals per million Norwegians against half a medal per million Americans. Austria, with 8 million, won 99, more than Italy (67) or France (59), each with about seven times as many people.</p>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Season for the population chart">
+            <button data-wseason="winter" class="on">Winter 1994–2014</button>
+            <button data-wseason="summer">Summer 1996–2016</button>
+          </div>
+          <div class="seg" role="group" aria-label="Measure for the population chart">
+            <button data-wmeasure="percap" class="on">Medals per million people</button>
+            <button data-wmeasure="total">Total medals</button>
+          </div>
+        </div>
+        <div class="controls">
+          <form id="winter-search" class="search-form">
+            <input id="winter-country" list="winter-country-list" placeholder="Find your country…" aria-label="Country" autocomplete="off">
+            <datalist id="winter-country-list"></datalist>
+            <button type="submit">Find</button>
+          </form>
+          <div id="winter-chips" class="chips"></div>
+          <span class="note search-note">Only countries that won at least one medal at the Winter Games of 1994–2014
+            or the Summer Games of 1996–2016 are included.</span>
+        </div>
+        <p class="note" id="winter-note"></p>
+        <div class="chart" id="winter-chart"></div>
+        <p class="readout" id="winter-readout"></p>
+      </div>
     </section>
 
     <section class="viz" id="growth" data-num="02">
@@ -222,9 +255,106 @@
         </div>
       </div>
       <div class="chart" id="growth-chart"></div>
+
+      <div class="subviz" id="race">
+        <h3>Who sends the most?</h3>
+        <p class="story">Press Play to watch the ten countries with the most entries at every Games.<sup class="fn"><a href="#fn4" id="fnref4c" aria-label="Footnote 4">*4</a></sup>
+          At each of the first seven Games the host sent the most, often by a huge margin: France entered 1,071 in
+          1900, seven times as many as anyone else. From the 1950s the United States and the Soviet Union usually lead,
+          and since 1984 the United States has topped every Summer Games except Sydney 2000, where host Australia led.
+          Meanwhile the counter in the corner shows the field growing from 12 countries in 1896 to 207 in Rio.</p>
+        <div class="controls">
+          <button type="button" id="race-play" class="play-btn">▶ Play</button>
+          <input type="range" id="race-frame" min="0" max="28" step="1" value="0" aria-label="Games">
+          <div class="seg" role="group" aria-label="Season for the race">
+            <button data-rseason="Summer" class="on">Summer</button>
+            <button data-rseason="Winter">Winter</button>
+          </div>
+          <div class="seg" role="group" aria-label="Measure for the race">
+            <button data-rmeasure="entries" class="on">Entries</button>
+            <button data-rmeasure="athletes">Athletes</button>
+          </div>
+        </div>
+        <div class="chart" id="race-chart"></div>
+        <p class="readout" id="race-readout"></p>
+      </div>
     </section>
 
-    <section class="viz" id="takeaways" data-num="03">
+    <section class="viz" id="bodies" data-num="03">
+      <p class="part">Part 3 · Traits</p>
+      <h2>What does a winner look like?</h2>
+      <h3 class="sub-title">Every sport has its own body</h3>
+      <p class="story">With 200 countries chasing the same medals, being fit is no longer enough. Each sport has
+        optimized for the body that wins it, and the gaps keep growing: men's basketball players are 18 cm taller than
+        in 1936, while women gymnasts got shorter.</p>
+      <div class="guess" id="fit">
+        <p class="q"><span class="qnum">Your turn</span>
+          <b>Which Olympic sport are you suited for?</b> Enter a height and weight to see which sport's average
+          athlete is closest to you.</p>
+        <form id="fit-form" class="fit-form" novalidate>
+          <div class="seg" role="group" aria-label="Units">
+            <button type="button" data-unit="imperial">Imperial (ft, lb)</button>
+            <button type="button" data-unit="metric">Metric (cm, kg)</button>
+          </div>
+          <span class="imperial"><input id="fit-ft" type="number" min="4" max="7" placeholder="5" aria-label="Height, feet"> ft
+            <input id="fit-in" type="number" min="0" max="11.9" step="0.5" placeholder="9" aria-label="Height, inches"> in</span>
+          <span class="imperial"><input id="fit-lb" type="number" min="66" max="485" placeholder="155" aria-label="Weight in pounds"> lb</span>
+          <span class="metric" hidden><input id="fit-cm" type="number" min="120" max="240" placeholder="175" aria-label="Height in cm"> cm</span>
+          <span class="metric" hidden><input id="fit-kg" type="number" min="30" max="220" placeholder="70" aria-label="Weight in kg"> kg</span>
+          <div class="seg" role="group" aria-label="Compare me with">
+            <span class="label">Compare with</span>
+            <button type="button" data-sex="0">Women</button>
+            <button type="button" data-sex="1" class="on">Men</button>
+          </div>
+          <button type="submit" class="primary">Find my sport</button>
+        </form>
+        <p class="fit-range" id="fit-range"></p>
+        <div class="characters">
+          <span class="label">Or try a character:<sup class="fn"><a href="#fn5" id="fnref5" aria-label="Footnote 5">*5</a></sup></span>
+          <div id="char-list" class="char-list"></div>
+        </div>
+        <p class="result" id="fit-result" hidden></p>
+      </div>
+      <div id="body-gate">
+        <p class="story">Each grey dot is one athlete since 1960<sup class="fn"><a href="#fn6" id="fnref6" aria-label="Footnote 6">*6</a></sup>; the coloured dots are the sport you pick, and the star
+          is you (or your character).</p>
+        <div class="controls">
+          <span class="label">Try:</span>
+          <div class="seg" role="group" aria-label="Body stories">
+            <button data-bp="Basketball|1">Basketball, men</button>
+            <button data-bp="Gymnastics|0">Gymnastics, women</button>
+            <button data-bp="Volleyball|0">Volleyball, women</button>
+            <button data-bp="Weightlifting|1">Weightlifting, men</button>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Sex">
+            <button data-sex="0">Women</button>
+            <button data-sex="1" class="on">Men</button>
+          </div>
+          <select id="sport-select" aria-label="Sport"></select>
+          <div class="seg"><label><input type="checkbox" id="medal-only"> Medalists only</label></div>
+        </div>
+        <p class="note">Circles mark each sport's average. Hover one for its numbers, click it to pick that sport.
+          Press Play to step through the Games five at a time and watch the selected sport pull away from the average athlete.</p>
+        <div class="controls body-anim">
+          <button type="button" id="body-play" class="play-btn">▶ Play through time</button>
+          <input type="range" id="body-frame" min="0" max="10" step="1" value="0" aria-label="Window of five Games" hidden>
+          <button type="button" id="body-all" class="link" hidden>Show all years again</button>
+        </div>
+        <p class="readout" id="body-window-text"></p>
+        <div class="body-wrap">
+          <div class="chart" id="body-chart"></div>
+          <div class="side">
+            <h3 id="trend-title"></h3>
+            <div class="chart" id="trend-chart"></div>
+            <p class="readout" id="body-readout"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="viz" id="takeaways" data-num="04">
       <figure class="finale-photo" aria-hidden="false">
         <img src="img/web/rio-fireworks.jpg" alt="Fireworks over the Maracanã stadium, Rio 2016 opening ceremony" loading="lazy">
         <figcaption>Rio 2016 opening ceremony. Photo: Olympics.com.</figcaption>
@@ -260,6 +390,10 @@
           with nothing, and the top ten took 53% of the medals. Until 1988 the top ten never took less than 70%.
           The Cold War made it a race: with the US away in 1980 the Soviets won 195 medals, and with the Soviets away
           in 1984 the US won 173.</li>
+        <li><b>Specializing beats being big.</b> Norway, with fewer than 5 million people, won 137 Winter medals from 1994
+          to 2014, nearly as many as the United States with 63 times the population.</li>
+        <li><b>Each sport selects a body.</b> Basketball and volleyball players grew 13 to 18 cm taller, while women
+          gymnasts went from about 160 cm in the 1950s to 152 to 155 cm since 1980.</li>
       </ol>
     </section>
 
@@ -272,6 +406,10 @@
         <ol class="footnotes">
           <li id="fn1"><b>*1</b> The 1906 Intercalated Games are left out of every count, because the IOC does not recognise them. <a href="#fnref1" class="fn-back" aria-label="Back to the text">↩</a></li>
           <li id="fn2"><b>*2</b> Countries that no longer exist (the Soviet Union, East and West Germany, the 1992 Unified Team) keep their own lines rather than being merged into today's countries. <a href="#fnref2" class="fn-back" aria-label="Back to the text">↩</a></li>
+          <li id="fn3"><b>*3</b> Populations are World Bank figures for 2010; Taiwan, which the World Bank does not list, uses its statistics office's 2010 estimate. <a href="#fnref3" class="fn-back" aria-label="Back to the text">↩</a></li>
+          <li id="fn4"><b>*4</b> An entry is one athlete in one event at one Games, counted since 1896 (art competitions excluded). Team events are those where one medal goes to several athletes of the same country (relays, doubles, pairs, boats, team games); every member of the team counts as a winning entry. <a href="#fnref4c" class="fn-back" aria-label="Back to the text">↩</a></li>
+          <li id="fn5"><b>*5</b> Characters' heights and weights are approximate, from commonly listed figures for the characters or the actors who play them. Only characters inside the range of Olympic heights and weights in the data are offered. <a href="#fnref5" class="fn-back" aria-label="Back to the text">↩</a></li>
+          <li id="fn6"><b>*6</b> Heights and weights are sparse before 1960, so the scatter plot starts in 1960, and the height trends only show Games with at least 10 measured athletes. <a href="#fnref6" class="fn-back" aria-label="Back to the text">↩</a></li>
         </ol>
       </section>
       <section aria-labelledby="credits-h">
@@ -291,5 +429,7 @@
 
   <script type="module" src="decor.js?v=20261202z"></script>
   <script type="module" src="main.js?v=20261202z"></script>
+  <script type="module" src="winter.js?v=20261202z"></script>
+  <script type="module" src="race.js?v=20261202z"></script>
 </body>
 </html>

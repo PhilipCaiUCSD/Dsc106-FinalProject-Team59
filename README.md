@@ -14,10 +14,20 @@ Exploring how Olympic events evolved from the 120 year data of participating ath
 - Every country's medals since 1896: add countries, switch Summer/Winter and medal types, and measure by
   count, share of all medals, change since a chosen Games, or rank. Stories: the Cold War race, medals
   changing hands, home advantage, Norway's winter reign.
+- Small Countries, Big Winners: medals against population (per million people or total), Winter vs Summer,
+  with a search box to find any country.
 
 **Part 2 · Participation**
 - *Guess 3:* draw how the share of women Olympians changed from 1948 to 2016, then see the real line.
 - Athletes, women's share and countries at every Games.
+- Who sends the most: an animated race of the ten countries with the most entries (or athletes) at every Games,
+  with a counter of how many countries took part.
+
+**Part 3 · Traits: What does a winner look like?**
+- Enter your height and weight (imperial or metric), or pick a TV or film character, to find the sport whose
+  average athlete is built most like you. The form shows and enforces the range in the data.
+- Scatter plot of every athlete since 1960 with each sport's average, a height trend per sport, and a Play
+  button that steps through five Games at a time to show sports pulling away from the average body.
 
 ## Data
 
