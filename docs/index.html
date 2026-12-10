@@ -212,6 +212,52 @@
         <div class="chart" id="winter-chart"></div>
         <p class="readout" id="winter-readout"></p>
       </div>
+      <div class="subviz wr-explorer" id="wincountry">
+        <h3>Which countries turn entries into medals?</h3>
+        <p class="story">Medal counts reward countries that send big teams. A fairer test of a country's sport system is
+          its winrate: the share of its entries (one athlete in one event) that ended with a medal. Each flag is a
+          country, placed by how many entries it has sent and how often they won; drag the window under the chart
+          to pick the years. Individual events are shown
+          first; tick team events to add relays, doubles, boats and team games, where every member of a winning team
+          counts as a winning entry.<sup class="fn"><a href="#fn4" id="fnref4" aria-label="Footnote 4">*4</a></sup></p>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Athletes">
+            <button data-wx="all" class="on">Everyone</button>
+            <button data-wx="0">Women</button>
+            <button data-wx="1">Men</button>
+          </div>
+          <div class="seg" role="group" aria-label="Event types">
+            <label><input type="checkbox" data-wt="0" checked> Individual events</label>
+            <label><input type="checkbox" data-wt="1"> Team events</label>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="seg" id="wc-min-wrap" role="group" aria-label="Minimum entries">
+            <span class="label">Entries:</span>
+            <button data-wmin="100">≥100</button>
+            <button data-wmin="500" class="on">≥500</button>
+            <button data-wmin="2000">≥2,000</button>
+            <button data-wmin="all">All</button>
+          </div>
+        </div>
+        <p class="note" id="wc-note"></p>
+        <div class="chart" id="wc-chart"></div>
+        <div class="timeline-wrap">
+          <div class="chart" id="wc-timeline"></div>
+          <button type="button" id="wc-years-reset" class="link" hidden>Show every year again</button>
+        </div>
+        <p class="story-caption" id="wc-caption"></p>
+        <div class="wr-panels">
+          <div class="panel wide" id="wc-perf">
+            <h3>Over- and underperformers</h3>
+            <p class="note" id="wc-perf-note"></p>
+            <div class="perf-cols">
+              <table class="perf over"><thead><tr><th>Overperformers</th><th>Winrate</th><th>Entries</th></tr></thead><tbody></tbody></table>
+              <table class="perf under"><thead><tr><th>Underperformers</th><th>Winrate</th><th>Entries</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="viz" id="growth" data-num="02">
@@ -352,6 +398,123 @@
           </div>
         </div>
       </div>
+
+      <div class="subviz" id="ages">
+      <h3 class="sub-title">How old is an Olympian?</h3>
+      <p class="story">Careers were optimized too. For most of the 20th century the Games got younger.<sup class="fn"><a href="#fn7" id="fnref7" aria-label="Footnote 7">*7</a></sup> The average Summer Olympian was almost 28 in
+        1920 and under 24&frac12; by 1980. After 1984, the average age increased again. By Rio the average was back above 26. Some sports swung much
+        further: women gymnasts averaged just 16 in 1980, while archers went from their late 30s to their mid 20s.</p>
+      <p class="note">Each line is the average age of the athletes at that Games. The dashed lines are every Summer and
+        every Winter Olympian; add sports to compare against them. Hover a point for details.</p>
+      <div class="controls">
+        <span class="label">Try:</span>
+        <div class="seg" role="group" aria-label="Example sports">
+          <button data-ap="Gymnastics|F">Gymnastics, women</button>
+          <button data-ap="Figure Skating|M">Figure skating, men</button>
+          <button data-ap="Tennis|F">Tennis, women</button>
+          <button data-ap="Archery|M">Archery, men</button>
+          <button data-ap="Basketball|M">Basketball, men</button>
+        </div>
+      </div>
+      <div class="controls">
+        <form id="add-sport">
+          <input id="sport-input" list="sport-list" placeholder="Add a sport…" aria-label="Sport" autocomplete="off">
+          <datalist id="sport-list"></datalist>
+          <button type="submit">Add</button>
+        </form>
+        <div id="age-chips" class="chips"></div>
+        <button type="button" id="age-clear" class="link" hidden>Clear sports</button>
+      </div>
+      <div class="chart" id="age-chart"></div>
+      <p class="readout" id="age-readout"></p>
+      </div>
+
+      <div class="subviz wr-explorer" id="winrate">
+      <h3 class="sub-title">Which traits pay off?</h3>
+      <p class="story">Everyone at the Olympics is elite, but some traits still pay off. This chart takes every entry
+        since 1896 (one athlete in one event) and asks how often it ended with a medal, grouped by height, weight, build
+        or age: medal-winning entries divided by all entries. (Part 1 does the same for countries.) A flat line means the trait doesn't matter. A steep one shows what a sport has been selecting for.
+        Individual events are shown first; tick team events to add relays, doubles, boats and team games, where every
+        member of a winning team counts as a winning entry.<sup class="fn"><a href="#fn4" id="fnref4b" aria-label="Footnote 4">*4</a></sup></p>
+      <div class="controls">
+        <span class="label">Try:</span>
+        <div class="seg wrap" role="group" aria-label="Winrate scenarios">
+          <button data-wp="swim">Tall swimmers</button>
+          <button data-wp="gym">Small gymnasts</button>
+          <button data-wp="cox">Rowing's coxswains</button>
+          <button data-wp="hoops">Basketball height</button>
+          <button data-wp="age">Peak age</button>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Attribute">
+          <button data-wa="height" class="on">Height</button>
+          <button data-wa="weight">Weight</button>
+          <button data-wa="bmi">Weight ÷ height² (BMI)</button>
+          <button data-wa="age">Age</button>
+        </div>
+        <div class="seg" role="group" aria-label="Athletes">
+          <button data-wx="all" class="on">Everyone</button>
+          <button data-wx="0">Women</button>
+          <button data-wx="1">Men</button>
+          <button data-wx="split">Women vs men</button>
+        </div>
+        <div class="seg" role="group" aria-label="Event types">
+          <label><input type="checkbox" data-wt="0" checked> Individual events</label>
+          <label><input type="checkbox" data-wt="1"> Team events</label>
+        </div>
+      </div>
+      <div class="controls">
+        <form id="wr-sport-form" class="search-form">
+          <input id="wr-sport" list="wr-sport-list" placeholder="Search a sport…" aria-label="Sport" autocomplete="off">
+          <datalist id="wr-sport-list"></datalist>
+          <button type="submit">Filter</button>
+        </form>
+        <div id="wr-sport-chip" class="chips"></div>
+        <label class="bin-ctl" id="wr-bin-wrap">Bin size <input type="range" id="wr-bin" min="1" max="10" step="1" value="4"> <output id="wr-bin-out"></output></label>
+        <div class="seg" id="wr-min-wrap" role="group" aria-label="Minimum entries" hidden>
+          <span class="label">Entries:</span>
+          <button data-wmin="100">≥100</button>
+          <button data-wmin="500" class="on">≥500</button>
+          <button data-wmin="2000">≥2,000</button>
+          <button data-wmin="all">All</button>
+        </div>
+      </div>
+      <p class="note" id="wr-note"></p>
+      <div class="chart" id="wr-chart"></div>
+      <p class="story-caption" id="wr-caption"></p>
+      <div class="wr-panels">
+        <div class="panel" id="wr-perf">
+          <h3>Over- and underperformers</h3>
+          <p class="note" id="wr-perf-note"></p>
+          <div class="perf-cols">
+            <table class="perf over"><thead><tr><th>Overperformers</th><th>Winrate</th><th>Entries</th></tr></thead><tbody></tbody></table>
+            <table class="perf under"><thead><tr><th>Underperformers</th><th>Winrate</th><th>Entries</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <div class="panel" id="wr-breakdown">
+          <div class="panel-head">
+            <h3>Sport breakdown</h3>
+            <div class="seg small" role="group" aria-label="Sort sports">
+              <button data-wsort="entries" class="on">Most entries</button>
+              <button data-wsort="rate">Top winrate</button>
+              <button data-wsort="name">A–Z</button>
+            </div>
+          </div>
+          <p class="note">Click a sport to see its curve.</p>
+          <div id="wr-list" class="wr-list"></div>
+          <button type="button" id="wr-more" class="more">View all sports</button>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <section class="viz" id="video">
+      <p class="part">Project Demo Video</p>
+      <h2>Watch the demo</h2>
+      <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/GLfixErO1Xg" title="120 Years of the Olympics: project demo video"
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <p class="note">Can't see the player? <a href="https://www.youtube.com/watch?v=GLfixErO1Xg">Watch it on YouTube</a>.</p>
     </section>
 
     <section class="viz" id="takeaways" data-num="04">
@@ -394,6 +557,8 @@
           to 2014, nearly as many as the United States with 63 times the population.</li>
         <li><b>Each sport selects a body.</b> Basketball and volleyball players grew 13 to 18 cm taller, while women
           gymnasts went from about 160 cm in the 1950s to 152 to 155 cm since 1980.</li>
+        <li><b>The right traits pay off.</b> In individual swimming events, men 196 cm or taller won a medal in about
+          1 entry in 6; men under 180 cm, in about 1 in 22.</li>
       </ol>
     </section>
 
@@ -407,9 +572,10 @@
           <li id="fn1"><b>*1</b> The 1906 Intercalated Games are left out of every count, because the IOC does not recognise them. <a href="#fnref1" class="fn-back" aria-label="Back to the text">↩</a></li>
           <li id="fn2"><b>*2</b> Countries that no longer exist (the Soviet Union, East and West Germany, the 1992 Unified Team) keep their own lines rather than being merged into today's countries. <a href="#fnref2" class="fn-back" aria-label="Back to the text">↩</a></li>
           <li id="fn3"><b>*3</b> Populations are World Bank figures for 2010; Taiwan, which the World Bank does not list, uses its statistics office's 2010 estimate. <a href="#fnref3" class="fn-back" aria-label="Back to the text">↩</a></li>
-          <li id="fn4"><b>*4</b> An entry is one athlete in one event at one Games, counted since 1896 (art competitions excluded). Team events are those where one medal goes to several athletes of the same country (relays, doubles, pairs, boats, team games); every member of the team counts as a winning entry. <a href="#fnref4c" class="fn-back" aria-label="Back to the text">↩</a></li>
+          <li id="fn4"><b>*4</b> An entry is one athlete in one event at one Games, counted since 1896 (art competitions excluded). Team events are those where one medal goes to several athletes of the same country (relays, doubles, pairs, boats, team games); every member of the team counts as a winning entry. <a href="#fnref4" class="fn-back" aria-label="Back to the text">↩</a> <a href="#fnref4b" class="fn-back" aria-label="Back to the text">↩</a> <a href="#fnref4c" class="fn-back" aria-label="Back to the text">↩</a></li>
           <li id="fn5"><b>*5</b> Characters' heights and weights are approximate, from commonly listed figures for the characters or the actors who play them. Only characters inside the range of Olympic heights and weights in the data are offered. <a href="#fnref5" class="fn-back" aria-label="Back to the text">↩</a></li>
           <li id="fn6"><b>*6</b> Heights and weights are sparse before 1960, so the scatter plot starts in 1960, and the height trends only show Games with at least 10 measured athletes. <a href="#fnref6" class="fn-back" aria-label="Back to the text">↩</a></li>
+          <li id="fn7"><b>*7</b> Ages exclude the 1912–1948 art competitions, whose entrants were often in their 60s and 70s. <a href="#fnref7" class="fn-back" aria-label="Back to the text">↩</a></li>
         </ol>
       </section>
       <section aria-labelledby="credits-h">
@@ -429,7 +595,9 @@
 
   <script type="module" src="decor.js?v=20261202z"></script>
   <script type="module" src="main.js?v=20261202z"></script>
+  <script type="module" src="ages.js?v=20261202z"></script>
   <script type="module" src="winter.js?v=20261202z"></script>
   <script type="module" src="race.js?v=20261202z"></script>
+  <script type="module" src="winrate.js?v=20261202z"></script>
 </body>
 </html>
